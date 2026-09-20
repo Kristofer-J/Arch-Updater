@@ -2,7 +2,16 @@
 
 # Sudo keepalive function - only runs in background when needed
 sudo_keepalive() {
-  sudo -v
+  if ! sudo -v; then
+    echo "❌ Sudo authentication failed or was cancelled."
+    echo "🔓 Resetting failed login attempts..."
+
+    faillock --user "$USER" --reset
+
+    echo "Exiting..."
+    exit 1
+  fi
+
   while true; do
     sleep 60
     sudo -n true
@@ -91,7 +100,7 @@ if [[ $updates == *"pacman"* ]] && ! [[ $updates == "system" ]]; then
   if [[ $dry_run == true ]]; then
     checkupdates
   else
-    sudo pacman -Syu --noconfirm --needed
+    sudo pacman -Syu --noconfirm
     if [[ $? -ne 0 ]]; then
       echo "❌ Error updating pacman packages!"
       errors=true
@@ -106,7 +115,7 @@ if [[ $updates == "system" ]]; then
   if [[ $dry_run == true ]]; then
     yay -Qu
   else
-    yay -Syu --noconfirm --needed
+    yay -Syu --noconfirm
     if [[ $? -ne 0 ]]; then
       echo "❌ Error updating system!"
       errors=true
@@ -121,7 +130,7 @@ if [[ $updates == *"aur"* ]] && ! [[ $updates == "system" ]]; then
   if [[ $dry_run == true ]]; then
     yay -Qua
   else
-    yay -Sua --noconfirm --needed
+    yay -Sua --noconfirm
     if [[ $? -ne 0 ]]; then
       echo "❌ Error updating AUR packages!"
       errors=true
