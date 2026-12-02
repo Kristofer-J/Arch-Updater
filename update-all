@@ -1,5 +1,11 @@
 #!/bin/bash
 
+# =============================================================================
+# CONFIGURATION
+# =============================================================================
+# AUR helper to use: "paru" (default) or "yay"
+AUR_HELPER="${AUR_HELPER:-paru}"
+
 # Sudo keepalive function - only runs in background when needed
 sudo_keepalive() {
   if ! sudo -v; then
@@ -24,9 +30,9 @@ echo "========================"
 echo ""
 echo "What would you like to update?"
 echo "1) Everything (Pacman + AUR + Flatpak)"
-echo "2) System only (pacman, yay)"
+echo "2) System only (pacman, paru)"
 echo "3) Pacman only"
-echo "4) AUR only (yay)"
+echo "4) AUR only (paru)"
 echo "5) Flatpak only"
 echo "6) Check updates (no install)"
 echo ""
@@ -60,7 +66,7 @@ else
   echo "📋 You selected:"
 fi
 [[ $updates == *"pacman"* ]] && ! [[ $updates == "system" ]] && echo "  • Pacman packages"
-[[ $updates == "system" ]] && echo "  • System (Pacman + AUR with yay -Syu)"
+[[ $updates == "system" ]] && echo "  • System (Pacman + AUR with $AUR_HELPER -Syu)"
 [[ $updates == *"aur"* ]] && ! [[ $updates == "system" ]] && echo "  • AUR packages"
 [[ $updates == *"flatpak"* ]] && echo "  • Flatpak applications"
 echo ""
@@ -113,9 +119,9 @@ fi
 if [[ $updates == "system" ]]; then
   echo "📦 System updates (Pacman + AUR):"
   if [[ $dry_run == true ]]; then
-    yay -Qu
+    $AUR_HELPER -Qu
   else
-    yay -Syu --noconfirm
+    $AUR_HELPER -Syu --noconfirm
     if [[ $? -ne 0 ]]; then
       echo "❌ Error updating system!"
       errors=true
@@ -128,9 +134,9 @@ fi
 if [[ $updates == *"aur"* ]] && ! [[ $updates == "system" ]]; then
   echo "🏎️  AUR packages:"
   if [[ $dry_run == true ]]; then
-    yay -Qua
+    $AUR_HELPER -Qua
   else
-    yay -Sua --noconfirm
+    $AUR_HELPER -Sua --noconfirm
     if [[ $? -ne 0 ]]; then
       echo "❌ Error updating AUR packages!"
       errors=true
